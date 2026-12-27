@@ -147,7 +147,7 @@
     stage.style.height = h + "px";
   }
 
-  // ==================== 語音朗讀（問題使用預錄台灣自然男女聲 MP3，其餘保留瀏覽器備援） ====================
+  // ==================== 語音朗讀（全站使用預錄台灣自然男女聲 MP3，瀏覽器語音作為備援） ====================
   function stopSpeaking() {
     if (state.currentAudio) {
       try {
@@ -169,7 +169,7 @@
     }
   }
 
-  function playQuizAudio(audioKey, fallbackText, btnEl) {
+  function playVoiceAudio(audioKey, fallbackText, btnEl) {
     const wasSame = state.speakingBtn === btnEl && state.currentAudioKey === audioKey;
     stopSpeaking();
     if (wasSame) return;
@@ -188,10 +188,9 @@
 
     audio.addEventListener("ended", stopSpeaking);
     audio.addEventListener("error", () => {
-      // 若預錄檔遺失則退回系統朗讀
       state.currentAudio = null;
       state.currentAudioKey = null;
-      speakText(fallbackText, btnEl);
+      if (fallbackText) speakText(fallbackText, btnEl);
     });
 
     const p = audio.play();
@@ -199,7 +198,7 @@
       p.catch(() => {
         state.currentAudio = null;
         state.currentAudioKey = null;
-        speakText(fallbackText, btnEl);
+        if (fallbackText) speakText(fallbackText, btnEl);
       });
     }
   }
@@ -221,10 +220,10 @@
         state.voiceGender = nextGender;
         saveVoiceGender(nextGender);
         syncVoiceSwitchUI();
-        // 若正在播放問題語音，立即切換成新聲線重播
+        // 若正在播放語音朗讀，立即切換成新聲線重播
         if (activeBtn && activeKey) {
           stopSpeaking();
-          playQuizAudio(activeKey, "", activeBtn);
+          playVoiceAudio(activeKey, "", activeBtn);
         }
       });
     });
@@ -386,6 +385,7 @@
     tagsEl.innerHTML = m.principles.map((p) => `<span class="principle-tag">⚙️ ${p}</span>`).join("");
 
     if (playVideo) {
+      stopSpeaking();
       closeCheckpointOverlay();
       const explainVideo = document.getElementById("explainVideo");
       seekAndPlay(explainVideo, m.explainRange[0]);
@@ -421,10 +421,13 @@
     document.getElementById("speakMechBtn").addEventListener("click", (e) => {
       const m = DATA.mechanisms.find((x) => x.id === state.selectedMechId);
       if (!m) return;
-      speakText(`第${m.num}關，${m.name}。${m.summary} ${m.keyPoint} ${m.resetTip}`, e.currentTarget);
+      pauseAllVideos();
+      const fallback = `第${m.num}關，${m.name}。${m.summary} ${m.keyPoint} ${m.resetTip}`;
+      playVoiceAudio(`mech-${m.id}`, fallback, e.currentTarget);
     });
 
     document.getElementById("playMechExplainBtn").addEventListener("click", () => {
+      stopSpeaking();
       const m = DATA.mechanisms.find((x) => x.id === state.selectedMechId);
       if (m) seekAndPlay(document.getElementById("explainVideo"), m.explainRange[0]);
     });
@@ -511,7 +514,7 @@
       const cp = state.activeCheckpoint;
       if (!cp) return;
       const fallback = `${cp.title}。${cp.question}。` + cp.options.map((o, i) => `選項${String.fromCharCode(65 + i)}，${o}`).join("。");
-      playQuizAudio(cp.id, fallback, e.currentTarget);
+      playVoiceAudio(cp.id, fallback, e.currentTarget);
     });
   }
 
@@ -712,13 +715,16 @@
     const resetLoopBtn = document.getElementById("resetLoopBtn");
 
     document.getElementById("focusPlayBtn").addEventListener("click", () => {
+      stopSpeaking();
       const step = DATA.resetSteps[state.activeResetStepIdx];
       seekAndPlay(resetVideo, step.start);
     });
 
     document.getElementById("focusSpeakBtn").addEventListener("click", (e) => {
+      pauseAllVideos();
       const step = DATA.resetSteps[state.activeResetStepIdx];
-      speakText(`復歸步驟${step.stepNum}，${step.title}。${step.detail} 防呆提醒：${step.warning}`, e.currentTarget);
+      const fallback = `復歸步驟${step.stepNum}，${step.title}。${step.detail} 防呆提醒：${step.warning}`;
+      playVoiceAudio(`reset-${step.id}`, fallback, e.currentTarget);
     });
 
     document.getElementById("resetPrevBtn").addEventListener("click", () => {
@@ -909,7 +915,7 @@
       const q = DATA.quizQuestions[state.quizIndex];
       const optsSpeech = q.options.map((o, i) => `選項${String.fromCharCode(65 + i)}，${o}`).join("。");
       const fallback = `第${state.quizIndex + 1}題，${q.question}。${optsSpeech}`;
-      playQuizAudio(`quiz-${q.id}`, fallback, e.currentTarget);
+      playVoiceAudio(`quiz-${q.id}`, fallback, e.currentTarget);
     });
 
     document.getElementById("quizReviewClipBtn").addEventListener("click", () => {
