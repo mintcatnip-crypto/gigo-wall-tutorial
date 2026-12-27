@@ -2,148 +2,148 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>平興國小創客教室｜Gigo 積木牆互動教學</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- ==================== 頂部標題列 ==================== -->
-  <header class="top-header">
-    <div class="top-header-inner">
-      <div class="brand-area">
-        <div class="steam-blocks pegboard-bg" aria-hidden="true">
-          <span class="steam-letter s">S</span>
-          <span class="steam-letter t">T</span>
-          <span class="steam-letter e">E</span>
-          <span class="steam-letter a">A</span>
-          <span class="steam-letter m">M</span>
-        </div>
-        <div class="brand-titles">
-          <h1>平興國小創客教室｜Gigo 積木牆互動教學</h1>
-          <p>STEAM &amp; MAKER 連鎖機關原理探索・慢動作觀察・防呆復歸指南</p>
-        </div>
+  <!-- ==================== 單列精簡頂部導覽列（整合標題＋四大頁籤＋工具） ==================== -->
+  <header class="app-topbar">
+    <div class="topbar-brand">
+      <div class="steam-mini pegboard-bg" aria-hidden="true">
+        <span class="steam-letter s">S</span>
+        <span class="steam-letter t">T</span>
+        <span class="steam-letter e">E</span>
+        <span class="steam-letter a">A</span>
+        <span class="steam-letter m">M</span>
       </div>
+      <div class="brand-text">
+        <h1>Gigo 積木牆互動教學</h1>
+        <span>平興國小創客教室</span>
+      </div>
+    </div>
 
-      <div class="header-actions">
-        <div class="status-pill" id="headerProgressPill">
-          <span>🔄 復歸</span><strong id="headerResetCount">0/7</strong>
-          <span>｜🏆 測驗</span><strong id="headerQuizScore">未挑戰</strong>
-        </div>
-        <button class="btn btn-accent btn-sm" id="openPosterBtn" type="button">
-          🖨️ 牆面 QR 海報
-        </button>
-      </div>
+    <nav class="topbar-tabs" aria-label="互動教材模組選單">
+      <button class="tab-btn active" data-tab="explore" type="button">
+        <span class="tab-ic">🗺️</span><span>全景探索</span>
+      </button>
+      <button class="tab-btn" data-tab="action" type="button">
+        <span class="tab-ic">⚡</span><span>慢動作觀察</span>
+      </button>
+      <button class="tab-btn" data-tab="reset" type="button">
+        <span class="tab-ic">🔄</span><span>復歸 SOP</span>
+        <span class="tab-counter" id="headerResetCount">0/7</span>
+      </button>
+      <button class="tab-btn" data-tab="quiz" type="button">
+        <span class="tab-ic">🏆</span><span>小測驗</span>
+        <span class="tab-counter" id="headerQuizScore">5題</span>
+      </button>
+    </nav>
+
+    <div class="topbar-tools">
+      <button class="btn btn-accent btn-sm" id="openPosterBtn" type="button" title="產生並印出教室貼牆 QR Code 海報">
+        🖨️ QR 海報
+      </button>
     </div>
   </header>
 
-  <!-- ==================== 四大互動頁籤 ==================== -->
-  <nav class="nav-tabs-bar" aria-label="互動教材模組選單">
-    <div class="nav-tabs">
-      <button class="tab-btn active" data-tab="explore" type="button">
-        <span class="tab-icon">🗺️</span>
-        <span class="tab-text">
-          <span class="tab-title">1. 全景互動探索</span>
-          <span class="tab-sub">點積木牆機關看解說</span>
-        </span>
-      </button>
+  <!-- ==================== 一頁式滿版主舞台（鎖定剩餘高度，免上下捲動） ==================== -->
+  <main class="app-stage">
 
-      <button class="tab-btn" data-tab="action" type="button">
-        <span class="tab-icon">⚡</span>
-        <span class="tab-text">
-          <span class="tab-title">2. 全程作動觀察</span>
-          <span class="tab-sub">12 秒慢動作同步亮燈</span>
-        </span>
-      </button>
-
-      <button class="tab-btn" data-tab="reset" type="button">
-        <span class="tab-icon">🔄</span>
-        <span class="tab-text">
-          <span class="tab-title">3. 機關復歸 SOP</span>
-          <span class="tab-sub">7 步驟防呆打勾檢核</span>
-        </span>
-      </button>
-
-      <button class="tab-btn" data-tab="quiz" type="button">
-        <span class="tab-icon">🏆</span>
-        <span class="tab-text">
-          <span class="tab-title">4. 創客小測驗</span>
-          <span class="tab-sub">原理＋復歸挑戰拿徽章</span>
-        </span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== 主內容容器 ==================== -->
-  <main class="main-container">
-
-    <!-- ========== 模組 1：全景互動探索 ＋ 機構解說劇院 ========== -->
+    <!-- ========== 模組 1：全景互動探索（左：地圖＋原理卡｜右：直向解說劇院） ========== -->
     <section class="tab-panel active" id="panel-explore">
-      <div class="card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">🗺️ 點擊積木牆上的機關，立刻探索科學原理！</h2>
-            <p class="section-desc">點選下方照片上的任一個編號熱區，右側與下方會立即顯示該機關的科學原理並跳播對應解說片段。</p>
+      <div class="explore-split">
+
+        <!-- 左欄：全景互動牆面 ＋ 精簡原理詳解卡 -->
+        <div class="explore-left">
+          <div class="map-card">
+            <div class="wall-map-stage" id="wallMapStage">
+              <img class="wall-map-img" src="media/wall-full.jpg" alt="平興國小創客教室 STEAM & MAKER Gigo 積木牆全景圖">
+
+              <svg class="flow-svg-layer" id="flowSvgLayer" viewBox="0 0 1000 525" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <marker id="arrowMain" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#FACC15"></path>
+                  </marker>
+                  <marker id="arrowUpper" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"></path>
+                  </marker>
+                  <marker id="arrowLower" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"></path>
+                  </marker>
+                </defs>
+                <path class="flow-path" stroke="#FACC15" marker-end="url(#arrowMain)"
+                  d="M 110 85 L 110 398 L 218 415 L 285 370 L 225 300 L 290 235 L 230 165 L 330 140" />
+                <path class="flow-path" stroke="#38BDF8" marker-end="url(#arrowUpper)"
+                  d="M 355 110 Q 400 95 435 135 L 775 145 L 828 182 L 905 128" />
+                <path class="flow-path" stroke="#34D399" marker-end="url(#arrowLower)"
+                  d="M 342 188 L 380 245 L 555 268 L 715 315 L 580 355 L 475 395 L 735 432" />
+              </svg>
+
+              <div id="hotspotContainer"></div>
+
+              <!-- 浮動地圖小開關（不佔額外垂直空間） -->
+              <div class="map-float-controls">
+                <button class="float-chip active" id="toggleArrowsBtn" type="button">🔀 路線</button>
+                <button class="float-chip active" id="toggleLabelsBtn" type="button">🏷️ 標籤</button>
+              </div>
+              <div class="map-float-legend">
+                <span><i style="background:#FACC15;"></i>主幹</span>
+                <span><i style="background:#38BDF8;"></i>上路風車</span>
+                <span><i style="background:#34D399;"></i>下路入盒</span>
+              </div>
+            </div>
           </div>
-          <div class="map-controls">
-            <button class="toggle-chip active" id="toggleArrowsBtn" type="button">🔀 顯示連鎖路線</button>
-            <button class="toggle-chip active" id="toggleLabelsBtn" type="button">🏷️ 顯示機關名稱</button>
+
+          <!-- 左下：6 關快速鈕 ＋ 當前機關原理卡 -->
+          <div class="mech-bottom-card" id="mechDetailCard">
+            <div class="chapter-strip" id="chapterGrid" aria-label="六大機關快速切換"></div>
+
+            <div class="mech-compact-body">
+              <div class="mech-compact-head">
+                <div class="mech-title-group">
+                  <span class="mech-num-pill" id="mechPill">第 1 關・主幹起點</span>
+                  <h2 class="mech-hero-title" id="mechTitle">垂直骨牌與起點藍球</h2>
+                </div>
+                <div class="principle-tags" id="mechPrinciples"></div>
+              </div>
+
+              <p class="mech-summary-text" id="mechSummary"></p>
+
+              <div class="mech-callouts-row">
+                <div class="mini-callout science">
+                  <strong>🔬 觀察重點：</strong><span id="mechKeyPoint"></span>
+                </div>
+                <div class="mini-callout reset-hint">
+                  <strong>🔄 復歸提醒：</strong><span id="mechResetTip"></span>
+                </div>
+              </div>
+
+              <div class="mech-actions-row">
+                <button class="btn btn-primary btn-sm" id="playMechExplainBtn" type="button">▶ 播這段解說</button>
+                <button class="btn btn-success btn-sm" id="jumpMechResetBtn" type="button">🔄 看這關復歸</button>
+                <button class="btn btn-outline btn-sm" id="jumpMechActionBtn" type="button">⚡ 看慢動作</button>
+                <button class="btn btn-tts btn-sm" id="speakMechBtn" type="button">🔊 語音朗讀</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="wall-map-stage" id="wallMapStage">
-          <img class="wall-map-img" src="media/wall-full.jpg" alt="平興國小創客教室 STEAM & MAKER Gigo 積木牆全景圖">
-
-          <!-- 動態能量流向箭頭（主幹 1→2→3，上路 3→4→5，下路 3→6） -->
-          <svg class="flow-svg-layer" id="flowSvgLayer" viewBox="0 0 1000 525" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <marker id="arrowMain" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#FACC15"></path>
-              </marker>
-              <marker id="arrowUpper" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"></path>
-              </marker>
-              <marker id="arrowLower" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"></path>
-              </marker>
-            </defs>
-            <!-- 主幹：垂直骨牌往下 → 起點藍球入塔 → 上升軌道往上 → 黑色槓桿 -->
-            <path class="flow-path" stroke="#FACC15" marker-end="url(#arrowMain)"
-              d="M 110 85 L 110 398 L 218 415 L 285 370 L 225 300 L 290 235 L 230 165 L 330 140" />
-            <!-- 上路線：紫色單擺 → 7 組骨牌 → 電池開關 → 風車 -->
-            <path class="flow-path" stroke="#38BDF8" marker-end="url(#arrowUpper)"
-              d="M 355 110 Q 400 95 435 135 L 775 145 L 828 182 L 905 128" />
-            <!-- 下路線：黑色槓桿落球 → 綠粉斜坡 → 黑白軌道 → 黃色收納盒 -->
-            <path class="flow-path" stroke="#34D399" marker-end="url(#arrowLower)"
-              d="M 342 188 L 380 245 L 555 268 L 715 315 L 580 355 L 475 395 L 735 432" />
-          </svg>
-
-          <!-- 熱區框與編號按鈕由 app.js 動態生成 -->
-          <div id="hotspotContainer"></div>
-        </div>
-
-        <div class="route-legend">
-          <span><span class="legend-dot" style="background:#FACC15;"></span>主幹啟動（垂直骨牌 → 上升軌道）</span>
-          <span><span class="legend-dot" style="background:#38BDF8;"></span>上路線（單擺 → 7 組骨牌 → 電池風車）</span>
-          <span><span class="legend-dot" style="background:#34D399;"></span>下路線（斜坡轉折軌道 → 終點收納盒）</span>
-        </div>
-      </div>
-
-      <!-- 下方：機構解說影片劇院 ＋ 機關詳解與章節 -->
-      <div class="explore-theater-grid">
-        <div class="video-theater-card">
+        <!-- 右欄：9:16 直向機構解說劇院（滿高對齊） -->
+        <aside class="video-theater-card explore-right">
           <div class="video-toolbar-top">
-            <span class="video-badge">🎬 機構解說影片（01:46）</span>
+            <span class="video-badge">🎬 機構解說（01:46）</span>
             <button class="dark-toggle-btn" id="checkpointModeBtn" type="button" title="開啟後，影片播到關鍵秒數會自動暫停並跳出互動提問">
-              💡 互動提問模式：關
+              💡 互動提問：關
             </button>
           </div>
 
-          <div class="portrait-frame">
-            <video id="explainVideo" src="media/explain.mp4" controls playsinline preload="auto"></video>
+          <div class="video-flex-stage">
+            <video id="explainVideo" src="media/explain.mp4" controls playsinline preload="metadata"></video>
           </div>
 
-          <div class="subtitle-bar" id="explainSubtitle">點擊上方任一機關熱區，或按播放鍵開始聆聽老師解說！</div>
+          <div class="subtitle-bar" id="explainSubtitle">點左側積木牆任一機關，立即跳播對應解說！</div>
 
           <div class="video-controls-bar">
             <div class="speed-group" data-target="explainVideo">
@@ -165,183 +165,167 @@
               <button class="btn btn-accent btn-sm" id="cpContinueBtn" type="button" style="display:none;">繼續觀看 ▶</button>
             </div>
           </div>
-        </div>
+        </aside>
 
-        <div class="mech-detail-stack">
-          <!-- 當前選中機關說明卡 -->
-          <div class="card" id="mechDetailCard">
-            <div class="mech-hero-header">
-              <div>
-                <div class="mech-num-pill" id="mechPill">第 1 關・主幹起點</div>
-                <h3 class="mech-hero-title" id="mechTitle">垂直骨牌與起點藍球</h3>
-              </div>
-              <button class="btn btn-tts btn-sm" id="speakMechBtn" type="button">🔊 語音朗讀</button>
-            </div>
-
-            <div class="principle-tags" id="mechPrinciples"></div>
-            <p class="mech-summary-text" id="mechSummary"></p>
-
-            <div class="info-callout science">
-              <strong>🔬 科學觀察重點：</strong><span id="mechKeyPoint"></span>
-            </div>
-            <div class="info-callout reset-hint">
-              <strong>🔄 復歸小叮嚀：</strong><span id="mechResetTip"></span>
-            </div>
-
-            <div class="mech-actions-row">
-              <button class="btn btn-primary" id="playMechExplainBtn" type="button">▶ 播放這段機構解說</button>
-              <button class="btn btn-success" id="jumpMechResetBtn" type="button">🔄 去看這關怎麼復歸</button>
-              <button class="btn btn-outline" id="jumpMechActionBtn" type="button">⚡ 看慢動作作動</button>
-            </div>
-          </div>
-
-          <!-- 六大機關快速章節卡 -->
-          <div class="card">
-            <div class="section-header" style="margin-bottom: 10px;">
-              <h3 class="section-title" style="font-size: 1rem;">📑 解說影片章節跳轉（點擊立即觀看）</h3>
-            </div>
-            <div class="chapter-grid" id="chapterGrid"></div>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- ========== 模組 2：12 秒全程作動觀察室 ========== -->
+    <!-- ========== 模組 2：12 秒全程作動觀察（上：大畫面劇院｜下：5 階段同步列） ========== -->
     <section class="tab-panel" id="panel-action">
-      <div class="card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">⚡ 12 秒全程連鎖作動觀察室</h2>
-            <p class="section-desc">推薦切換成 <strong>0.5x 慢動作</strong>，仔細觀察下方 5 個階段如何一路接力，並在最後同時完成「風車轉動」與「藍球進洞」！</p>
-          </div>
-          <div class="map-controls">
-            <button class="btn btn-primary btn-sm" id="actionReplayBtn" type="button">🔁 從頭慢動作重播</button>
-            <button class="btn btn-outline btn-sm" id="actionPlayToggleBtn" type="button">⏯ 播放／暫停</button>
-          </div>
-        </div>
-
-        <div class="video-theater-card">
+      <div class="action-layout">
+        <div class="video-theater-card action-theater">
           <div class="video-toolbar-top">
-            <span class="video-badge">⚡ 機關全程作動（00:12）</span>
-            <div class="speed-group" data-target="actionVideo">
-              <button class="speed-btn" data-rate="0.25" type="button">0.25x 超慢</button>
-              <button class="speed-btn active" data-rate="0.5" type="button">0.5x 慢動作</button>
-              <button class="speed-btn" data-rate="0.75" type="button">0.75x</button>
-              <button class="speed-btn" data-rate="1" type="button">1x 原速</button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="video-badge">⚡ 12 秒全程連鎖作動</span>
+              <button class="btn btn-accent btn-xs" id="actionReplayBtn" type="button">🔁 從頭慢動作重播</button>
+              <button class="dark-toggle-btn" id="actionPlayToggleBtn" type="button">⏯ 播放／暫停</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="speed-group" data-target="actionVideo">
+                <button class="speed-btn" data-rate="0.25" type="button">0.25x</button>
+                <button class="speed-btn active" data-rate="0.5" type="button">0.5x 慢動作</button>
+                <button class="speed-btn" data-rate="0.75" type="button">0.75x</button>
+                <button class="speed-btn" data-rate="1" type="button">1x</button>
+              </div>
+              <button class="dark-toggle-btn active" id="actionSubToggle" type="button">📝 字幕：開</button>
             </div>
           </div>
 
-          <div class="landscape-frame">
-            <video id="actionVideo" src="media/action.mp4" controls playsinline preload="auto"></video>
+          <div class="video-flex-stage">
+            <video id="actionVideo" src="media/action.mp4" controls playsinline preload="metadata"></video>
           </div>
 
-          <div class="subtitle-bar" id="actionSubtitle">按上方「從頭慢動作重播」或點擊下方任一階段卡片，觀察每個交接瞬間！</div>
-
-          <div class="video-controls-bar">
-            <span style="font-size:0.82rem; color:#CBD5E1; font-weight:600;">💡 小技巧：點下方任一關卡卡片，可直接跳到那一秒反覆觀察！</span>
-            <button class="dark-toggle-btn active" id="actionSubToggle" type="button">📝 字幕：開</button>
-          </div>
+          <div class="subtitle-bar" id="actionSubtitle">點上方「從頭慢動作重播」或點下方任一階段卡片，立即慢速觀察交接瞬間！</div>
         </div>
 
         <div class="action-stages-grid" id="actionStagesGrid"></div>
       </div>
     </section>
 
-    <!-- ========== 模組 3：機關復歸防呆檢核 SOP ========== -->
+    <!-- ========== 模組 3：機關復歸 7 步驟 SOP（左：直向示範影片｜右：單步聚焦檢核工作站） ========== -->
     <section class="tab-panel" id="panel-reset">
-      <div class="reset-grid">
-        <!-- 左側：復歸示範影片 -->
-        <div class="video-theater-card" style="position: sticky; top: 82px;">
+      <div class="reset-split">
+        <!-- 左欄：復歸示範影片 -->
+        <aside class="video-theater-card reset-left">
           <div class="video-toolbar-top">
-            <span class="video-badge">🔄 機關復歸示範（01:22）</span>
-            <button class="dark-toggle-btn" id="resetLoopBtn" type="button" title="單獨循環播放目前這一步的示範片段，方便雙手操作時邊看邊做">
+            <span class="video-badge">🔄 復歸示範（01:22）</span>
+            <button class="dark-toggle-btn" id="resetLoopBtn" type="button" title="單獨循環播放目前這一步，方便雙手邊看邊復歸">
               🔁 單步循環：關
             </button>
           </div>
 
-          <div class="portrait-frame">
-            <video id="resetVideo" src="media/reset.mp4" controls playsinline preload="auto"></video>
+          <div class="video-flex-stage">
+            <video id="resetVideo" src="media/reset.mp4" controls playsinline preload="metadata"></video>
           </div>
 
-          <div class="subtitle-bar" id="resetSubtitle">請依序跟著右側 7 個步驟復歸，每完成一步就打勾確認！</div>
+          <div class="subtitle-bar" id="resetSubtitle">跟著右側步驟一步步復歸，每完成一步就點綠色大按鈕打勾！</div>
 
           <div class="video-controls-bar">
             <div class="speed-group" data-target="resetVideo">
-              <button class="speed-btn" data-rate="0.75" type="button">0.75x 放慢</button>
+              <button class="speed-btn" data-rate="0.75" type="button">0.75x</button>
               <button class="speed-btn active" data-rate="1" type="button">1x</button>
               <button class="speed-btn" data-rate="1.25" type="button">1.25x</button>
             </div>
             <button class="dark-toggle-btn active" id="resetSubToggle" type="button">📝 字幕：開</button>
           </div>
-        </div>
+        </aside>
 
-        <!-- 右側：7 步驟打勾檢核表 -->
-        <div class="card">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">✅ 機關復歸 7 步驟防呆檢核表</h2>
-              <p class="section-desc">啟動完積木牆後，照著以下順序一邊看影片、一邊打勾復歸，就不會卡關或忘記關電池！</p>
+        <!-- 右欄：免捲動單步聚焦復歸工作站 -->
+        <div class="reset-right card">
+          <!-- 進度條列 -->
+          <div class="reset-top-bar">
+            <div class="reset-prog-info">
+              <div class="reset-prog-labels">
+                <strong>✅ 機關復歸 7 步驟防呆檢核</strong>
+                <span id="resetProgressText">已完成 0 / 7 步（0%）</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="resetProgressFill"></div>
+              </div>
             </div>
-            <button class="btn btn-outline btn-sm" id="clearResetBtn" type="button">🧹 清空勾選（重新復歸）</button>
+            <button class="btn btn-outline btn-sm" id="clearResetBtn" type="button">🧹 重新歸零</button>
           </div>
 
-          <div class="progress-card">
-            <div class="progress-header">
-              <span>復歸完成進度</span>
-              <span id="resetProgressText">已完成 0 / 7 步（0%）</span>
+          <!-- 7 步驟總覽快選列（一眼看清哪幾步已完成，點任一步立即切換） -->
+          <div class="reset-stepper-strip" id="resetStepperStrip" aria-label="復歸 7 步驟導覽"></div>
+
+          <!-- 單步聚焦大卡片（平板大字大按鈕，零捲動） -->
+          <div class="reset-focus-area" id="resetFocusArea">
+            <div class="reset-focus-card" id="resetFocusCard">
+              <div class="focus-head">
+                <span class="step-badge" id="focusStepBadge">步驟 1</span>
+                <span class="focus-time-tag" id="focusStepTime">00:00 – 00:14</span>
+                <span class="focus-done-pill" id="focusDonePill">尚未完成</span>
+              </div>
+
+              <h2 class="focus-title" id="focusStepTitle">垂直骨牌「由上往下」推回 5 層</h2>
+              <p class="focus-detail" id="focusStepDetail"></p>
+              <div class="focus-warning" id="focusStepWarning"></div>
+
+              <div class="focus-media-actions">
+                <button class="btn btn-primary" id="focusPlayBtn" type="button">▶ 播放這一步示範</button>
+                <button class="btn btn-tts" id="focusSpeakBtn" type="button">🔊 語音朗讀這一步</button>
+              </div>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="resetProgressFill"></div>
+
+            <!-- 全部完成慶祝畫面（7/7 時顯示） -->
+            <div class="reset-complete-card" id="resetCompleteBanner">
+              <div class="complete-emoji">🎉</div>
+              <h2>復歸 100% 完成！可以準備啟動囉！</h2>
+              <p>所有 5 顆藍球、5 層垂直骨牌、紫色單擺、7 組齒輪骨牌與電池斷電都已確認就位！</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+                <button class="btn btn-accent" id="resetDoneAgainBtn" type="button">🔄 清空給下一位同學</button>
+                <button class="btn btn-outline" id="resetReviewStepsBtn" type="button" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.45);">👀 回到步驟檢視</button>
+              </div>
             </div>
           </div>
 
-          <div class="reset-complete-banner" id="resetCompleteBanner">
-            <h3>🎉 復歸 100% 完成！可以準備啟動囉！</h3>
-            <p>所有 5 顆藍球、垂直骨牌、紫色單擺、7 組齒輪骨牌與電池斷電都已確認就位！</p>
-            <button class="btn btn-accent btn-sm" id="resetDoneAgainBtn" type="button">🔄 準備給下一位同學（重置清單）</button>
+          <!-- 底部平板大觸控導覽列 -->
+          <div class="reset-bottom-nav">
+            <button class="btn btn-outline" id="resetPrevBtn" type="button">← 上一步</button>
+            <button class="btn btn-success btn-lg-check" id="resetToggleCheckBtn" type="button">
+              ✅ 我已完成這一步！
+            </button>
+            <button class="btn btn-outline" id="resetNextBtn" type="button">下一步 →</button>
           </div>
-
-          <div class="reset-step-list" id="resetStepList"></div>
         </div>
       </div>
     </section>
 
-    <!-- ========== 模組 4：創客小測驗 ========== -->
+    <!-- ========== 模組 4：創客小測驗（單頁 2×2 大按鈕選項） ========== -->
     <section class="tab-panel" id="panel-quiz">
-      <div class="quiz-layout card">
-        <div class="section-header">
+      <div class="quiz-single-card card">
+        <div class="quiz-top-bar">
           <div>
-            <h2 class="section-title">🏆 平興創客小測驗（5 題挑戰）</h2>
-            <p class="section-desc">考考你對積木牆科學原理和復歸防呆細節有多了解！全部答完即可獲得創客徽章。</p>
+            <span class="quiz-tag" id="quizTag">第 1 題・復歸順序題</span>
+            <span class="quiz-counter" id="quizCounterText">第 1 / 5 題</span>
           </div>
+          <div class="quiz-progress-dots" id="quizDots"></div>
           <button class="btn btn-tts btn-sm" id="speakQuizBtn" type="button">🔊 朗讀題目</button>
         </div>
 
-        <div class="quiz-progress-dots" id="quizDots"></div>
-
         <!-- 題目作答區 -->
-        <div id="quizQuestionArea">
-          <span class="quiz-tag" id="quizTag">題型</span>
-          <h3 class="quiz-q-text" id="quizQuestionText"></h3>
-          <div class="quiz-options" id="quizOptionsContainer"></div>
+        <div class="quiz-body" id="quizQuestionArea">
+          <h2 class="quiz-q-text" id="quizQuestionText"></h2>
+          <div class="quiz-options-grid" id="quizOptionsContainer"></div>
 
-          <div class="quiz-feedback-box" id="quizFeedbackBox">
-            <div id="quizFeedbackText" style="font-weight:700; margin-bottom:8px;"></div>
-            <button class="btn btn-outline btn-sm" id="quizReviewClipBtn" type="button">🎬 回到影片複習這段</button>
-          </div>
-
-          <div class="quiz-nav-row">
-            <span id="quizCounterText" style="font-size:0.88rem; font-weight:700; color:var(--text-sub);">第 1 / 5 題</span>
-            <button class="btn btn-primary" id="quizNextBtn" type="button" style="display:none;">下一題 →</button>
+          <div class="quiz-bottom-bar">
+            <div class="quiz-feedback-box" id="quizFeedbackBox">
+              <div id="quizFeedbackText" class="quiz-fb-text"></div>
+              <button class="btn btn-outline btn-sm" id="quizReviewClipBtn" type="button">🎬 回影片複習這段</button>
+            </div>
+            <div class="quiz-next-wrap">
+              <button class="btn btn-primary btn-lg-next" id="quizNextBtn" type="button" style="display:none;">下一題 →</button>
+            </div>
           </div>
         </div>
 
         <!-- 結算徽章區 -->
         <div class="quiz-result-box" id="quizResultArea" style="display:none;">
           <div class="badge-medal" id="quizMedalIcon">🏅</div>
-          <h3 id="quizResultTitle" style="font-size:1.5rem; margin:0 0 8px;">平興創客積木大師！</h3>
-          <p id="quizResultDesc" style="font-size:1rem; color:var(--text-sub); margin:0 0 18px;"></p>
-          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <h2 id="quizResultTitle" style="font-size:1.55rem; margin:0 0 8px;">平興創客積木大師！</h2>
+          <p id="quizResultDesc" style="font-size:1rem; color:var(--text-sub); margin:0 0 20px; max-width:540px;"></p>
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
             <button class="btn btn-primary" id="quizRetryBtn" type="button">🔁 再挑戰一次</button>
             <button class="btn btn-success" id="quizGoResetBtn" type="button">🔄 前往機關復歸 SOP</button>
           </div>
@@ -356,16 +340,16 @@
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
-          <h2 id="posterModalTitle" style="margin:0; font-size:1.25rem; font-weight:900;">🖨️ 創客教室貼牆 QR Code 海報產生器</h2>
-          <p style="margin:2px 0 0; font-size:0.84rem; color:var(--text-sub);">完全離線產生可掃描 QR Code！將此資料夾上傳至學校網站或 GitHub Pages 後，貼上網址即可印出 A4 海報貼在積木牆旁。</p>
+          <h2 id="posterModalTitle" style="margin:0; font-size:1.2rem; font-weight:900;">🖨️ 創客教室貼牆 QR Code 海報產生器</h2>
+          <p style="margin:2px 0 0; font-size:0.82rem; color:var(--text-sub);">已預設填入正式 GitHub Pages 網址，可直接列印 A4 海報貼在積木牆旁！</p>
         </div>
         <button class="btn btn-soft btn-sm" id="closePosterBtn" type="button">✕ 關閉</button>
       </div>
 
       <div class="qr-form-grid">
         <div class="form-field">
-          <label for="posterUrlInput">互動教材網址（貼上您上架後的網址）</label>
-          <input id="posterUrlInput" type="url" placeholder="https://your-school.edu.tw/gigo-wall/">
+          <label for="posterUrlInput">互動教材網址</label>
+          <input id="posterUrlInput" type="url" placeholder="https://mintcatnip-crypto.github.io/gigo-wall-tutorial/">
         </div>
         <div class="form-field">
           <label for="posterSubInput">海報副標題（可自訂班級或教室名稱）</label>
@@ -373,7 +357,6 @@
         </div>
       </div>
 
-      <!-- A4 列印海報預覽 -->
       <div class="poster-preview-sheet" id="posterSheet">
         <div class="poster-banner pegboard-bg">
           <div style="display:inline-flex; gap:5px; margin-bottom:4px;">
@@ -406,7 +389,7 @@
         <div class="poster-url-footer" id="posterUrlDisplay"></div>
       </div>
 
-      <div class="poster-print-actions" style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+      <div class="poster-print-actions" style="margin-top:14px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
         <button class="btn btn-outline" id="downloadQrBtn" type="button">💾 單獨下載 QR 圖片（PNG）</button>
         <button class="btn btn-primary" id="printPosterBtn" type="button">🖨️ 直接列印 A4 貼牆海報</button>
       </div>

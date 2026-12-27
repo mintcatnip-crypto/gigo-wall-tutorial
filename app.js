@@ -1,7 +1,27 @@
-// 平興國小創客教室｜Gigo 積木牆互動教學主程式
+// 平興國小創客教室｜Gigo 積木牆互動教學主程式（平板一頁式零捲動版）
 (function () {
   const DATA = window.GIGO_DATA;
   const STORAGE_KEY_RESET = "pingshing_gigo_reset_v1";
+  const WALL_RATIO = 2000 / 1050;
+
+  const CHAPTER_SHORT_LABELS = [
+    "垂直骨牌",
+    "上升軌道",
+    "單擺分流",
+    "齒輪骨牌",
+    "電路風車",
+    "斜坡收納"
+  ];
+
+  const RESET_SHORT_LABELS = [
+    "垂直骨牌",
+    "起點藍球",
+    "上升軌道",
+    "終點取球",
+    "紫色單擺",
+    "七組骨牌",
+    "電池斷電"
+  ];
 
   // ==================== 狀態管理 ====================
   const state = {
@@ -18,6 +38,7 @@
     activeResetStepIdx: 0,
     resetStepLoop: false,
     checkedResetSteps: loadResetChecks(),
+    reviewingAfterComplete: false,
     quizIndex: 0,
     quizAnswers: new Array(DATA.quizQuestions.length).fill(null),
     speakingBtn: null
@@ -83,6 +104,31 @@
     });
   }
 
+  // 精準計算全景圖等比尺寸，確保平板各種比例下「零裁切、零捲動、熱區零偏移」
+  function fitWallMap() {
+    const mapCard = document.querySelector(".map-card");
+    const stage = document.getElementById("wallMapStage");
+    if (!mapCard || !stage) return;
+
+    const style = window.getComputedStyle(mapCard);
+    const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const availW = mapCard.clientWidth - padX;
+    const availH = mapCard.clientHeight - padY;
+    if (availW <= 0 || availH <= 0) return;
+
+    let w, h;
+    if (availW / availH > WALL_RATIO) {
+      h = Math.floor(availH);
+      w = Math.floor(h * WALL_RATIO);
+    } else {
+      w = Math.floor(availW);
+      h = Math.floor(w / WALL_RATIO);
+    }
+    stage.style.width = w + "px";
+    stage.style.height = h + "px";
+  }
+
   // ==================== 語音朗讀（Web Speech API） ====================
   function stopSpeaking() {
     if ("speechSynthesis" in window) {
@@ -99,7 +145,7 @@
 
   function speakText(text, btnEl) {
     if (!("speechSynthesis" in window)) {
-      alert("目前的瀏覽器不支援語音朗讀功能，請改用 Chrome 或 Edge 開啟。");
+      alert("目前的瀏覽器不支援語音朗讀功能，請改用 Chrome、Edge 或 Safari 開啟。");
       return;
     }
     const wasSameBtn = state.speakingBtn === btnEl;
@@ -139,12 +185,20 @@
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       panel.classList.toggle("active", panel.id === `panel-${tabName}`);
     });
+
+    if (tabName === "explore") {
+      requestAnimationFrame(fitWallMap);
+    }
   }
 
   function initTabs() {
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
+    const hashTab = (window.location.hash || "").replace("#", "");
+    if (["explore", "action", "reset", "quiz"].includes(hashTab)) {
+      switchTab(hashTab);
+    }
   }
 
   // ==================== 速度控制共用綁定 ====================
@@ -162,7 +216,6 @@
       });
     });
 
-    // 全程作動影片預設 0.5x 慢動作，方便觀察
     const actionVideo = document.getElementById("actionVideo");
     if (actionVideo) {
       actionVideo.playbackRate = 0.5;
@@ -181,7 +234,7 @@
     chapterGrid.innerHTML = "";
 
     DATA.mechanisms.forEach((m) => {
-      // 1. 區域外框
+      // 1. 熱區虛線框
       const region = document.createElement("div");
       region.className = "hotspot-region";
       region.dataset.mechId = m.id;
@@ -209,7 +262,7 @@
       });
       container.appendChild(pin);
 
-      // 3. 章節跳轉卡
+      // 3. 精簡 6 關快速鈕
       const ch = document.createElement("button");
       ch.type = "button";
       ch.className = "chapter-item";
@@ -217,10 +270,7 @@
       ch.style.setProperty("--spot-color", m.color);
       ch.innerHTML = `
         <span class="chapter-num" style="background:${m.color};">${m.num}</span>
-        <span class="chapter-info">
-          <div class="chapter-name">${m.shortName}</div>
-          <div class="chapter-time">${formatTime(m.explainRange[0])} – ${formatTime(m.explainRange[1])}</div>
-        </span>
+        <span class="chapter-name">${CHAPTER_SHORT_LABELS[m.num - 1] || m.shortName}</span>
       `;
       ch.addEventListener("click", () => selectMechanism(m.id, true));
       chapterGrid.appendChild(ch);
@@ -231,12 +281,10 @@
     const m = DATA.mechanisms.find((x) => x.id === mechId) || DATA.mechanisms[0];
     state.selectedMechId = m.id;
 
-    // 高亮熱區、編號與章節
     document.querySelectorAll(".hotspot-region, .hotspot-pin, .chapter-item").forEach((el) => {
       el.classList.toggle("active", el.dataset.mechId === m.id);
     });
 
-    // 更新詳解卡片
     const pill = document.getElementById("mechPill");
     pill.textContent = `第 ${m.num} 關・${m.route}`;
     pill.style.background = m.badgeBg;
@@ -244,7 +292,7 @@
 
     document.getElementById("mechTitle").textContent = m.name;
     document.getElementById("mechSummary").textContent = m.summary;
-    document.getElementById("mechKeyPoint").textContent = m.keyPoint;
+    document.getElementById("mechKeyPoint").textContent = m.keyPoint.replace(/^觀察重點：/, "");
     document.getElementById("mechResetTip").textContent = m.resetTip;
 
     const tagsEl = document.getElementById("mechPrinciples");
@@ -261,7 +309,14 @@
     renderHotspotsAndChapters();
     selectMechanism(DATA.mechanisms[0].id, false);
 
-    // 地圖控制開關
+    // 監聽視窗與地圖容器尺寸變化，自動維持等比滿版
+    const mapCard = document.querySelector(".map-card");
+    if (typeof ResizeObserver !== "undefined" && mapCard) {
+      new ResizeObserver(() => fitWallMap()).observe(mapCard);
+    }
+    window.addEventListener("resize", fitWallMap);
+    requestAnimationFrame(fitWallMap);
+
     const arrowsBtn = document.getElementById("toggleArrowsBtn");
     const flowSvg = document.getElementById("flowSvgLayer");
     arrowsBtn.addEventListener("click", () => {
@@ -276,7 +331,6 @@
       wallStage.classList.toggle("hide-labels", !on);
     });
 
-    // 卡片動作按鈕
     document.getElementById("speakMechBtn").addEventListener("click", (e) => {
       const m = DATA.mechanisms.find((x) => x.id === state.selectedMechId);
       if (!m) return;
@@ -293,8 +347,10 @@
       switchTab("reset");
       if (m) {
         const stepIdx = DATA.resetSteps.findIndex((s) => m.resetRange[0] >= s.start && m.resetRange[0] < s.end);
-        if (stepIdx >= 0) highlightResetStep(stepIdx);
-        seekAndPlay(document.getElementById("resetVideo"), m.resetRange[0]);
+        if (stepIdx >= 0) {
+          state.reviewingAfterComplete = true;
+          selectResetStep(stepIdx, true);
+        }
       }
     });
 
@@ -304,7 +360,6 @@
       if (m) seekAndPlay(document.getElementById("actionVideo"), m.actionRange[0]);
     });
 
-    // 解說影片同步：字幕＋熱區聯動＋互動提問模式
     const explainVideo = document.getElementById("explainVideo");
     const explainSub = document.getElementById("explainSubtitle");
     const explainSubToggle = document.getElementById("explainSubToggle");
@@ -321,26 +376,23 @@
       state.checkpointMode = !state.checkpointMode;
       state.triggeredCheckpoints.clear();
       cpModeBtn.classList.toggle("checkpoint-on", state.checkpointMode);
-      cpModeBtn.textContent = state.checkpointMode ? "💡 互動提問模式：開" : "💡 互動提問模式：關";
+      cpModeBtn.textContent = state.checkpointMode ? "💡 互動提問：開" : "💡 互動提問：關";
     });
 
     explainVideo.addEventListener("timeupdate", () => {
       const t = explainVideo.currentTime;
 
-      // 字幕同步
       if (state.subtitlesEnabled.explain) {
         const line = findSubtitle("explain", t);
         if (line) explainSub.textContent = line;
       }
 
-      // 自動聯動高亮目前講解的機關（跳轉保護期間不覆寫使用者點選）
       const seekGuard = parseInt(explainVideo.dataset.seekingUntil || "0", 10);
       const matchedMech = DATA.mechanisms.find((m) => t >= m.explainRange[0] && t < m.explainRange[1]);
       if (Date.now() > seekGuard && matchedMech && matchedMech.id !== state.selectedMechId && !explainVideo.paused) {
         selectMechanism(matchedMech.id, false);
       }
 
-      // 互動提問模式自動暫停觸發
       if (state.checkpointMode && !state.activeCheckpoint && !explainVideo.paused) {
         const cp = DATA.videoCheckpoints.find(
           (c) => !state.triggeredCheckpoints.has(c.id) && t >= c.time && t < c.time + 1.2
@@ -353,7 +405,6 @@
     });
 
     explainVideo.addEventListener("seeked", () => {
-      // 如果拉回影片開頭，允許再次觸發互動提問
       if (explainVideo.currentTime < 2) {
         state.triggeredCheckpoints.clear();
       }
@@ -434,7 +485,7 @@
       card.innerHTML = `
         <div class="stage-top">
           <span class="stage-route" style="background:${st.color};">${st.route}</span>
-          <span class="stage-sec">${st.start.toFixed(1)}s – ${Math.min(12, st.end).toFixed(1)}s</span>
+          <span class="stage-sec">${st.start.toFixed(1)}–${Math.min(12, st.end).toFixed(1)}s</span>
         </div>
         <h3 class="stage-title">${st.label}</h3>
         <p class="stage-desc">${st.desc}</p>
@@ -479,93 +530,139 @@
     });
   }
 
-  // ==================== 模組 3：機關復歸 7 步驟防呆 SOP ====================
-  function updateResetProgressUI() {
+  // ==================== 模組 3：機關復歸 7 步驟單步聚焦 SOP（免捲動） ====================
+  function renderResetStepperAndFocus() {
+    const strip = document.getElementById("resetStepperStrip");
     const total = DATA.resetSteps.length;
     const done = state.checkedResetSteps.size;
     const pct = Math.round((done / total) * 100);
+    const allDone = done === total;
 
+    // 進度條與頂部計數
     document.getElementById("resetProgressText").textContent = `已完成 ${done} / ${total} 步（${pct}%）`;
     document.getElementById("resetProgressFill").style.width = pct + "%";
     document.getElementById("headerResetCount").textContent = `${done}/${total}`;
-    document.getElementById("resetCompleteBanner").classList.toggle("show", done === total);
-  }
 
-  function highlightResetStep(idx) {
-    state.activeResetStepIdx = idx;
-    document.querySelectorAll(".reset-step-card").forEach((card, i) => {
-      card.classList.toggle("active-step", i === idx);
-    });
-  }
-
-  function renderResetSteps() {
-    const listEl = document.getElementById("resetStepList");
-    const resetVideo = document.getElementById("resetVideo");
-    listEl.innerHTML = "";
-
+    // 7 步驟快選條
+    strip.innerHTML = "";
     DATA.resetSteps.forEach((step, idx) => {
       const isChecked = state.checkedResetSteps.has(step.id);
-      const card = document.createElement("div");
-      card.className = `reset-step-card${isChecked ? " checked" : ""}${idx === state.activeResetStepIdx ? " active-step" : ""}`;
-      card.dataset.stepIdx = String(idx);
-
-      card.innerHTML = `
-        <button class="step-check-btn" type="button" aria-label="標記步驟 ${step.stepNum} 已完成">✓</button>
-        <div>
-          <div class="step-head-row">
-            <span class="step-badge" style="background:${step.badgeColor};">步驟 ${step.stepNum}・${step.badge}</span>
-            <h3 class="step-title">${step.title}</h3>
-          </div>
-          <p class="step-detail">${step.detail}</p>
-          <p class="step-warning">⚠️ ${step.warning}</p>
-          <div class="step-actions">
-            <button class="btn btn-primary btn-sm play-step-btn" type="button">▶ 看示範（${formatTime(step.start)}–${formatTime(step.end)}）</button>
-            <button class="btn btn-tts btn-sm speak-step-btn" type="button">🔊 朗讀這一步</button>
-          </div>
-        </div>
+      const isActive = idx === state.activeResetStepIdx;
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = `stepper-pill${isChecked ? " checked" : ""}${isActive ? " active" : ""}`;
+      pill.innerHTML = `
+        <span class="stepper-circle">${isChecked ? "✓" : step.stepNum}</span>
+        <span class="stepper-short">${RESET_SHORT_LABELS[idx] || ("步驟" + step.stepNum)}</span>
       `;
-
-      // 勾選按鈕
-      card.querySelector(".step-check-btn").addEventListener("click", () => {
-        if (state.checkedResetSteps.has(step.id)) {
-          state.checkedResetSteps.delete(step.id);
-          card.classList.remove("checked");
-        } else {
-          state.checkedResetSteps.add(step.id);
-          card.classList.add("checked");
-          // 自動將焦點移至下一步未完成
-          if (idx + 1 < DATA.resetSteps.length) {
-            highlightResetStep(idx + 1);
-          }
-        }
-        saveResetChecks();
-        updateResetProgressUI();
+      pill.addEventListener("click", () => {
+        state.reviewingAfterComplete = true;
+        selectResetStep(idx, true);
       });
-
-      // 播放這步影片
-      card.querySelector(".play-step-btn").addEventListener("click", () => {
-        highlightResetStep(idx);
-        seekAndPlay(resetVideo, step.start);
-      });
-
-      // 語音朗讀
-      card.querySelector(".speak-step-btn").addEventListener("click", (e) => {
-        speakText(`復歸步驟${step.stepNum}，${step.title}。${step.detail} 注意事項：${step.warning}`, e.currentTarget);
-      });
-
-      listEl.appendChild(card);
+      strip.appendChild(pill);
     });
 
-    updateResetProgressUI();
+    // 決定顯示「單步聚焦卡」還是「100% 慶祝卡」
+    const showCelebration = allDone && !state.reviewingAfterComplete;
+    const focusCard = document.getElementById("resetFocusCard");
+    const completeCard = document.getElementById("resetCompleteBanner");
+
+    focusCard.style.display = showCelebration ? "none" : "flex";
+    completeCard.classList.toggle("show", showCelebration);
+
+    // 填寫單步聚焦卡內容
+    const step = DATA.resetSteps[state.activeResetStepIdx];
+    const stepChecked = state.checkedResetSteps.has(step.id);
+
+    focusCard.classList.toggle("is-checked", stepChecked);
+    const badge = document.getElementById("focusStepBadge");
+    badge.textContent = `步驟 ${step.stepNum} / ${total}・${step.badge}`;
+    badge.style.background = step.badgeColor;
+
+    document.getElementById("focusStepTime").textContent = `示範片段 ${formatTime(step.start)} – ${formatTime(step.end)}`;
+
+    const donePill = document.getElementById("focusDonePill");
+    donePill.textContent = stepChecked ? "✅ 已完成" : "⬜ 待復歸";
+    donePill.classList.toggle("done", stepChecked);
+
+    document.getElementById("focusStepTitle").textContent = step.title;
+    document.getElementById("focusStepDetail").textContent = step.detail;
+    document.getElementById("focusStepWarning").textContent = "⚠️ 防呆提醒：" + step.warning;
+
+    // 底部大按鈕狀態
+    const checkBtn = document.getElementById("resetToggleCheckBtn");
+    checkBtn.classList.toggle("is-checked", stepChecked);
+    checkBtn.textContent = stepChecked ? "↩ 取消這一步勾選" : `✅ 我已完成步驟 ${step.stepNum}！`;
+
+    document.getElementById("resetPrevBtn").disabled = state.activeResetStepIdx === 0;
+    document.getElementById("resetNextBtn").disabled = state.activeResetStepIdx === total - 1;
+  }
+
+  function selectResetStep(idx, playClip) {
+    state.activeResetStepIdx = Math.max(0, Math.min(DATA.resetSteps.length - 1, idx));
+    stopSpeaking();
+    renderResetStepperAndFocus();
+    if (playClip) {
+      const step = DATA.resetSteps[state.activeResetStepIdx];
+      seekAndPlay(document.getElementById("resetVideo"), step.start);
+    }
   }
 
   function initResetModule() {
-    renderResetSteps();
+    renderResetStepperAndFocus();
 
     const resetVideo = document.getElementById("resetVideo");
     const resetSub = document.getElementById("resetSubtitle");
     const resetSubToggle = document.getElementById("resetSubToggle");
     const resetLoopBtn = document.getElementById("resetLoopBtn");
+
+    document.getElementById("focusPlayBtn").addEventListener("click", () => {
+      const step = DATA.resetSteps[state.activeResetStepIdx];
+      seekAndPlay(resetVideo, step.start);
+    });
+
+    document.getElementById("focusSpeakBtn").addEventListener("click", (e) => {
+      const step = DATA.resetSteps[state.activeResetStepIdx];
+      speakText(`復歸步驟${step.stepNum}，${step.title}。${step.detail} 防呆提醒：${step.warning}`, e.currentTarget);
+    });
+
+    document.getElementById("resetPrevBtn").addEventListener("click", () => {
+      state.reviewingAfterComplete = true;
+      selectResetStep(state.activeResetStepIdx - 1, false);
+    });
+
+    document.getElementById("resetNextBtn").addEventListener("click", () => {
+      state.reviewingAfterComplete = true;
+      selectResetStep(state.activeResetStepIdx + 1, false);
+    });
+
+    document.getElementById("resetToggleCheckBtn").addEventListener("click", () => {
+      const step = DATA.resetSteps[state.activeResetStepIdx];
+      if (state.checkedResetSteps.has(step.id)) {
+        state.checkedResetSteps.delete(step.id);
+        state.reviewingAfterComplete = true;
+      } else {
+        state.checkedResetSteps.add(step.id);
+        if (state.checkedResetSteps.size === DATA.resetSteps.length) {
+          state.reviewingAfterComplete = false;
+        } else {
+          // 自動跳到下一個尚未完成的步驟
+          const nextUnchecked = DATA.resetSteps.findIndex(
+            (s, i) => i > state.activeResetStepIdx && !state.checkedResetSteps.has(s.id)
+          );
+          const fallbackUnchecked = DATA.resetSteps.findIndex((s) => !state.checkedResetSteps.has(s.id));
+          if (nextUnchecked >= 0) state.activeResetStepIdx = nextUnchecked;
+          else if (fallbackUnchecked >= 0) state.activeResetStepIdx = fallbackUnchecked;
+        }
+      }
+      saveResetChecks();
+      renderResetStepperAndFocus();
+    });
+
+    document.getElementById("resetReviewStepsBtn").addEventListener("click", () => {
+      state.reviewingAfterComplete = true;
+      renderResetStepperAndFocus();
+    });
 
     resetSubToggle.addEventListener("click", () => {
       state.subtitlesEnabled.reset = !state.subtitlesEnabled.reset;
@@ -587,7 +684,6 @@
         if (line) resetSub.textContent = line;
       }
 
-      // 單步循環功能：播完該步結尾秒數自動重播該步
       if (state.resetStepLoop && !resetVideo.paused) {
         const curStep = DATA.resetSteps[state.activeResetStepIdx];
         if (curStep && t >= curStep.end) {
@@ -596,20 +692,22 @@
         }
       }
 
-      // 正常播放時自動高亮目前正在示範的步驟
-      if (!state.resetStepLoop && !resetVideo.paused) {
+      const seekGuard = parseInt(resetVideo.dataset.seekingUntil || "0", 10);
+      if (!state.resetStepLoop && !resetVideo.paused && Date.now() > seekGuard) {
         const idx = DATA.resetSteps.findIndex((s) => t >= s.start && t < s.end);
         if (idx >= 0 && idx !== state.activeResetStepIdx) {
-          highlightResetStep(idx);
+          state.activeResetStepIdx = idx;
+          renderResetStepperAndFocus();
         }
       }
     });
 
     const resetAllChecks = () => {
       state.checkedResetSteps.clear();
+      state.reviewingAfterComplete = false;
+      state.activeResetStepIdx = 0;
       saveResetChecks();
-      highlightResetStep(0);
-      renderResetSteps();
+      renderResetStepperAndFocus();
     };
 
     document.getElementById("clearResetBtn").addEventListener("click", resetAllChecks);
@@ -621,7 +719,6 @@
     const qList = DATA.quizQuestions;
     const q = qList[state.quizIndex];
 
-    // 進度點
     const dotsEl = document.getElementById("quizDots");
     dotsEl.innerHTML = "";
     qList.forEach((item, i) => {
@@ -635,7 +732,7 @@
       dotsEl.appendChild(dot);
     });
 
-    document.getElementById("quizQuestionArea").style.display = "block";
+    document.getElementById("quizQuestionArea").style.display = "flex";
     document.getElementById("quizResultArea").style.display = "none";
 
     document.getElementById("quizTag").textContent = `第 ${state.quizIndex + 1} 題・${q.tag}`;
@@ -676,10 +773,10 @@
     if (answered !== null) {
       const isRight = answered === q.correct;
       fbBox.className = `quiz-feedback-box show ${isRight ? "is-correct" : "is-wrong"}`;
-      fbText.textContent = (isRight ? "🎉 答對了！" : "💡 沒關係，看解析就懂了：") + q.explanation;
+      fbText.textContent = (isRight ? "🎉 答對了！" : "💡 解析：") + q.explanation;
 
       nextBtn.style.display = "inline-flex";
-      nextBtn.textContent = state.quizIndex === qList.length - 1 ? "查看測驗徽章 🏅" : "下一題 →";
+      nextBtn.textContent = state.quizIndex === qList.length - 1 ? "查看徽章 🏅" : "下一題 →";
     }
   }
 
@@ -688,8 +785,8 @@
     const score = qList.reduce((acc, q, i) => acc + (state.quizAnswers[i] === q.correct ? 1 : 0), 0);
 
     document.getElementById("quizQuestionArea").style.display = "none";
-    document.getElementById("quizResultArea").style.display = "block";
-    document.getElementById("headerQuizScore").textContent = `${score}/${qList.length} 分`;
+    document.getElementById("quizResultArea").style.display = "flex";
+    document.getElementById("headerQuizScore").textContent = `${score}/${qList.length}`;
 
     const medal = document.getElementById("quizMedalIcon");
     const title = document.getElementById("quizResultTitle");
@@ -706,7 +803,7 @@
     } else {
       medal.textContent = "🌟";
       title.textContent = `答對 ${score}/${qList.length} 題！繼續加油！`;
-      desc.textContent = "建議先回到「全景互動探索」和「機關復歸 SOP」邊看字幕邊複習，再來挑戰一次喔！";
+      desc.textContent = "建議先回到「全景探索」和「復歸 SOP」邊看字幕邊複習，再來挑戰一次喔！";
     }
   }
 
@@ -723,7 +820,9 @@
       const q = DATA.quizQuestions[state.quizIndex];
       if (q.reviewType === "reset") {
         switchTab("reset");
-        seekAndPlay(document.getElementById("resetVideo"), q.reviewTime);
+        const stepIdx = DATA.resetSteps.findIndex((s) => q.reviewTime >= s.start && q.reviewTime < s.end);
+        state.reviewingAfterComplete = true;
+        selectResetStep(stepIdx >= 0 ? stepIdx : 0, true);
       } else {
         switchTab("explore");
         seekAndPlay(document.getElementById("explainVideo"), q.reviewTime);
@@ -775,7 +874,6 @@
     const urlInput = document.getElementById("posterUrlInput");
     const subInput = document.getElementById("posterSubInput");
 
-    // 若已部署於 http/https，自動帶入目前網址；否則帶入正式 GitHub Pages 網址
     if (/^https?:\/\//i.test(window.location.href)) {
       urlInput.value = window.location.href;
     } else {
