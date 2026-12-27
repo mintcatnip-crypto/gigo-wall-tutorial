@@ -2,6 +2,7 @@
 (function () {
   const DATA = window.GIGO_DATA;
   const STORAGE_KEY_RESET = "pingshing_gigo_reset_v1";
+  const STORAGE_KEY_VOICE = "pingshing_gigo_voice_v1";
   const WALL_RATIO = 2000 / 1050;
 
   const CHAPTER_SHORT_LABELS = [
@@ -41,8 +42,25 @@
     reviewingAfterComplete: false,
     quizIndex: 0,
     quizAnswers: new Array(DATA.quizQuestions.length).fill(null),
+    voiceGender: loadVoiceGender(),
+    currentAudio: null,
+    currentAudioKey: null,
     speakingBtn: null
   };
+
+  function loadVoiceGender() {
+    try {
+      const v = localStorage.getItem(STORAGE_KEY_VOICE);
+      if (v === "female" || v === "male") return v;
+    } catch (_) {}
+    return "female";
+  }
+
+  function saveVoiceGender(gender) {
+    try {
+      localStorage.setItem(STORAGE_KEY_VOICE, gender);
+    } catch (_) {}
+  }
 
   function loadResetChecks() {
     try {
@@ -129,8 +147,16 @@
     stage.style.height = h + "px";
   }
 
-  // ==================== 語音朗讀（Web Speech API） ====================
+  // ==================== 語音朗讀（問題使用預錄台灣自然男女聲 MP3，其餘保留瀏覽器備援） ====================
   function stopSpeaking() {
+    if (state.currentAudio) {
+      try {
+        state.currentAudio.pause();
+        state.currentAudio.currentTime = 0;
+      } catch (_) {}
+      state.currentAudio = null;
+      state.currentAudioKey = null;
+    }
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -141,6 +167,67 @@
       }
       state.speakingBtn = null;
     }
+  }
+
+  function playQuizAudio(audioKey, fallbackText, btnEl) {
+    const wasSame = state.speakingBtn === btnEl && state.currentAudioKey === audioKey;
+    stopSpeaking();
+    if (wasSame) return;
+
+    const src = `media/tts/${state.voiceGender}/${audioKey}.mp3`;
+    const audio = new Audio(src);
+    state.currentAudio = audio;
+    state.currentAudioKey = audioKey;
+
+    if (btnEl) {
+      if (!btnEl.dataset.origLabel) btnEl.dataset.origLabel = btnEl.textContent;
+      btnEl.classList.add("speaking");
+      btnEl.textContent = "⏹ 停止朗讀";
+      state.speakingBtn = btnEl;
+    }
+
+    audio.addEventListener("ended", stopSpeaking);
+    audio.addEventListener("error", () => {
+      // 若預錄檔遺失則退回系統朗讀
+      state.currentAudio = null;
+      state.currentAudioKey = null;
+      speakText(fallbackText, btnEl);
+    });
+
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        state.currentAudio = null;
+        state.currentAudioKey = null;
+        speakText(fallbackText, btnEl);
+      });
+    }
+  }
+
+  function syncVoiceSwitchUI() {
+    document.querySelectorAll(".voice-opt").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.voice === state.voiceGender);
+    });
+  }
+
+  function initVoiceSwitchers() {
+    syncVoiceSwitchUI();
+    document.querySelectorAll(".voice-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextGender = btn.dataset.voice;
+        if (!nextGender || nextGender === state.voiceGender) return;
+        const activeBtn = state.speakingBtn;
+        const activeKey = state.currentAudioKey;
+        state.voiceGender = nextGender;
+        saveVoiceGender(nextGender);
+        syncVoiceSwitchUI();
+        // 若正在播放問題語音，立即切換成新聲線重播
+        if (activeBtn && activeKey) {
+          stopSpeaking();
+          playQuizAudio(activeKey, "", activeBtn);
+        }
+      });
+    });
   }
 
   function speakText(text, btnEl) {
@@ -419,6 +506,13 @@
       closeCheckpointOverlay();
       explainVideo.play().catch(() => {});
     });
+
+    document.getElementById("cpSpeakBtn").addEventListener("click", (e) => {
+      const cp = state.activeCheckpoint;
+      if (!cp) return;
+      const fallback = `${cp.title}。${cp.question}。` + cp.options.map((o, i) => `選項${String.fromCharCode(65 + i)}，${o}`).join("。");
+      playQuizAudio(cp.id, fallback, e.currentTarget);
+    });
   }
 
   function openCheckpointOverlay(cp) {
@@ -465,6 +559,7 @@
   }
 
   function closeCheckpointOverlay() {
+    stopSpeaking();
     state.activeCheckpoint = null;
     document.getElementById("checkpointOverlay").classList.remove("show");
   }
@@ -813,7 +908,8 @@
     document.getElementById("speakQuizBtn").addEventListener("click", (e) => {
       const q = DATA.quizQuestions[state.quizIndex];
       const optsSpeech = q.options.map((o, i) => `選項${String.fromCharCode(65 + i)}，${o}`).join("。");
-      speakText(`第${state.quizIndex + 1}題，${q.question}。${optsSpeech}`, e.currentTarget);
+      const fallback = `第${state.quizIndex + 1}題，${q.question}。${optsSpeech}`;
+      playQuizAudio(`quiz-${q.id}`, fallback, e.currentTarget);
     });
 
     document.getElementById("quizReviewClipBtn").addEventListener("click", () => {
@@ -914,6 +1010,7 @@
   // ==================== 啟動初始化 ====================
   document.addEventListener("DOMContentLoaded", () => {
     initTabs();
+    initVoiceSwitchers();
     initSpeedControls();
     initExploreModule();
     initActionModule();

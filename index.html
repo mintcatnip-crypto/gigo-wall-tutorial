@@ -156,7 +156,16 @@
 
           <!-- 影片內自動暫停互動提問覆蓋層 -->
           <div class="checkpoint-overlay" id="checkpointOverlay" role="dialog" aria-modal="true">
-            <span class="cp-badge" id="cpBadge">互動小提問</span>
+            <div class="cp-head-row">
+              <span class="cp-badge" id="cpBadge">互動小提問</span>
+              <div class="cp-voice-bar">
+                <div class="voice-switch voice-switch-dark" role="group" aria-label="切換提問語音">
+                  <button class="voice-opt active" data-voice="female" type="button">👩 女</button>
+                  <button class="voice-opt" data-voice="male" type="button">👨 男</button>
+                </div>
+                <button class="dark-toggle-btn" id="cpSpeakBtn" type="button">🔊 朗讀</button>
+              </div>
+            </div>
             <h3 class="cp-question" id="cpQuestion"></h3>
             <div class="cp-options" id="cpOptions"></div>
             <div class="cp-feedback" id="cpFeedback"></div>
@@ -301,7 +310,13 @@
             <span class="quiz-counter" id="quizCounterText">第 1 / 5 題</span>
           </div>
           <div class="quiz-progress-dots" id="quizDots"></div>
-          <button class="btn btn-tts btn-sm" id="speakQuizBtn" type="button">🔊 朗讀題目</button>
+          <div class="quiz-voice-controls">
+            <div class="voice-switch" role="group" aria-label="選擇朗讀聲音">
+              <button class="voice-opt active" data-voice="female" type="button">👩 女聲</button>
+              <button class="voice-opt" data-voice="male" type="button">👨 男聲</button>
+            </div>
+            <button class="btn btn-tts btn-sm" id="speakQuizBtn" type="button">🔊 朗讀題目</button>
+          </div>
         </div>
 
         <!-- 題目作答區 -->
